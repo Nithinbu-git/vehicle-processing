@@ -1,0 +1,56 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum ProcessingStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+}
+
+model Image {
+  id              String           @id @default(uuid())
+  originalName    String
+  storedName      String
+  filePath        String
+  mimeType        String
+  fileSize        Int
+  hash            String           @unique
+
+  status          ProcessingStatus @default(PENDING)
+
+  uploadedAt      DateTime         @default(now())
+  processingAt    DateTime?
+  completedAt     DateTime?
+  failureReason   String?
+
+  analysis        Analysis?
+}
+
+model Analysis {
+  id              String   @id @default(uuid())
+
+  imageId         String   @unique
+  image           Image    @relation(fields: [imageId], references: [id], onDelete: Cascade)
+
+  blurScore       Float?
+  brightnessScore Float?
+  isDuplicate     Boolean?
+  screenshotScore Float?
+
+  extractedText   String?
+  numberPlate     String?
+  plateValid      Boolean?
+
+  confidence      Float?
+
+  issues          Json?
+
+  createdAt       DateTime @default(now())
+}
